@@ -123,6 +123,23 @@ module-specific ones noted below.
 | `pass` | password store (`pass -c entry` copies to clipboard) |
 | `secret-tool` is NOT installed - use `pass` |
 
+### Kubernetes contexts and namespaces
+
+`kubectx` and `kubens` are installed by `home-manager/packages/k8s.nix`,
+including the `kubectl ctx` and `kubectl ns` plugin commands.
+
+```sh
+kubectl ctx                 # Choose a context interactively with fzf
+kubectl ctx CONTEXT         # Switch cluster context
+kubectl ctx -               # Return to the previous context
+kubectl ns NAMESPACE        # Change the current context's namespace
+kubectl config current-context
+```
+
+The tools use the standard kubeconfig (`~/.kube/config`, or `KUBECONFIG` when
+set). Context switching does not start tunnels: a vCluster reached through a
+local port-forward still needs its connection command running.
+
 ### Nix
 | Tool | Description |
 |---|---|

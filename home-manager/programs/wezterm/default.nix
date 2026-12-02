@@ -5,6 +5,15 @@ let
   inherit (colorscheme) palette;
 in
 {
+  # Existing terminals export this legacy path to their child processes.
+  # Keep both entry points on the same Home Manager configuration.
+  home.file.".wezterm.lua".text = ''
+    local wezterm = require 'wezterm'
+    local config_file = "${config.xdg.configHome}/wezterm/wezterm.lua"
+    wezterm.add_to_config_reload_watch_list(config_file)
+    return dofile(config_file)
+  '';
+
   programs.wezterm = {
     enable = true;
     package = config.lib.nixGL.wrap pkgs.wezterm;
@@ -42,9 +51,12 @@ in
       };
     };
     extraConfig = /* lua */ ''
+      local act = wezterm.action
+
       return {
         font_size = 12.0,
         color_scheme = "${colorscheme.slug}",
+        color_scheme_dirs = { "${config.xdg.configHome}/wezterm/colors" },
         hide_tab_bar_if_only_one_tab = true,
         window_close_confirmation = "NeverPrompt",
         term = "wezterm",
@@ -55,6 +67,32 @@ in
         },
         default_prog = { "${pkgs.zsh}/bin/zsh" },
         front_end = "WebGpu",
+        keys = {
+          { key = "c", mods = "CTRL|SHIFT", action = act.CopyTo "Clipboard" },
+          { key = "v", mods = "CTRL|SHIFT", action = act.PasteFrom "Clipboard" },
+          { key = "Insert", mods = "CTRL", action = act.CopyTo "Clipboard" },
+          { key = "Insert", mods = "SHIFT", action = act.PasteFrom "Clipboard" },
+        },
+        mouse_bindings = {
+          -- Selection and every paste gesture use the desktop clipboard.
+          -- Keep normal and Shift-clicked hyperlinks working.
+          { event = { Up = { streak = 1, button = "Left" } }, mods = "NONE",
+            action = act.CompleteSelectionOrOpenLinkAtMouseCursor "Clipboard" },
+          { event = { Up = { streak = 1, button = "Left" } }, mods = "SHIFT",
+            action = act.CompleteSelectionOrOpenLinkAtMouseCursor "Clipboard" },
+          { event = { Up = { streak = 1, button = "Left" } }, mods = "ALT",
+            action = act.CompleteSelection "Clipboard" },
+          { event = { Up = { streak = 1, button = "Left" } }, mods = "ALT|SHIFT",
+            action = act.CompleteSelection "Clipboard" },
+          { event = { Up = { streak = 2, button = "Left" } }, mods = "NONE",
+            action = act.CompleteSelection "Clipboard" },
+          { event = { Up = { streak = 3, button = "Left" } }, mods = "NONE",
+            action = act.CompleteSelection "Clipboard" },
+          { event = { Down = { streak = 1, button = "Middle" } }, mods = "NONE",
+            action = act.PasteFrom "Clipboard" },
+          { event = { Down = { streak = 1, button = "Middle" } }, mods = "SHIFT",
+            action = act.PasteFrom "Clipboard" },
+        },
       }
     '';
   };

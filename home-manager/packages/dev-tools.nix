@@ -74,9 +74,6 @@
     scala-cli
     poetry
     tree-sitter
-    vscode
-    jetbrains.rust-rover
-    jetbrains.idea
     valgrind
   ];
 

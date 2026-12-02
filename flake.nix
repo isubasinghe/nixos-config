@@ -1,6 +1,17 @@
 {
   description = "NixOS configuration";
 
+  nixConfig = {
+    extra-substituters = [
+      "https://isubasinghe-nixos.cachix.org"
+      "https://s3.us-east-005.backblazeb2.com/nix-cache-isubasinghe"
+    ];
+    extra-trusted-public-keys = [
+      "isubasinghe-nixos.cachix.org-1:TedIy6349QH9TQHO0LVuDZsrSfNLliMAFau8ctVhNe4="
+      "nix-cache-isubasinghe-1:GAgEXM1PKCY3mLZOFU98AFZh8qcoGyfHm1p6r1QB2ew="
+    ];
+  };
+
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
@@ -58,6 +69,11 @@
         modules = [
           ./hosts/precision-3591
         ];
+      };
+
+      systemConfigs.pop-os = system-manager.lib.makeSystemConfig {
+        specialArgs = { inherit inputs outputs; };
+        modules = [ ./hosts/pop-os ];
       };
 
       homeConfigurations = {

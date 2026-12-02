@@ -1,8 +1,9 @@
 # Desktop: GUI applications, media, office
-{ pkgs, ... }:
+{ config, lib, pkgs, ... }:
 
 {
-  home.packages = with pkgs; [
+  # nixGL is a no-op on NixOS and supplies host graphics drivers on Pop!_OS.
+  home.packages = map config.lib.nixGL.wrap (with pkgs; [
     slack
     kitty
     cheese
@@ -15,18 +16,21 @@
     deluge
     arandr
     screenkey
-    asciinema
-    libnotify
     multilockscreen
     paprefs
     pavucontrol
     pasystray
-    playerctl
-    pulsemixer
     zotero
     insomnia
     godot_4
+  ]) ++ (with pkgs; [
+    asciinema
+    libnotify
+    playerctl
+    pulsemixer
     distrobox
-    virtualbox
+  ]) ++ lib.optionals (!config.targets.genericLinux.enable) [
+    # VirtualBox must match the host kernel modules on non-NixOS machines.
+    pkgs.virtualbox
   ];
 }

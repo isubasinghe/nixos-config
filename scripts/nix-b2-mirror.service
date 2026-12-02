@@ -1,0 +1,19 @@
+[Unit]
+Description=Mirror verified local Nix packages to Backblaze B2
+ConditionPathExists=!%h/.local/state/nix-b2/current/verification.complete
+StartLimitIntervalSec=3600
+StartLimitBurst=3
+
+[Service]
+Type=exec
+WorkingDirectory=%h/.local/state/nix-b2/current
+Environment=PATH=%h/.local/state/nix-b2/current/python/bin:%h/.nix-profile/bin:/nix/var/nix/profiles/default/bin:/usr/bin:/bin
+Environment=PYTHONUNBUFFERED=1
+UMask=0077
+ExecStart=%h/.local/state/nix-b2/current/python/bin/python -B %h/.local/state/nix-b2/current/scripts/push-b2-missing.py run-job %h/.local/state/nix-b2/current/plan.json --report %h/.local/state/nix-b2/current/verification.json --source-roots %h/.local/state/nix-b2/current/source-roots --jobs 8
+Restart=on-failure
+RestartSec=60
+TimeoutStopSec=60
+
+[Install]
+WantedBy=default.target

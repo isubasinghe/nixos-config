@@ -1,6 +1,9 @@
-# Home-manager configuration for Pop!_OS (standalone, no X11/WM modules)
+# Pop!_OS desktop; root-level integration lives in hosts/pop-os.
 { config, pkgs, inputs, lib, ... }:
 
+let
+  firefox = config.lib.nixGL.wrap pkgs.firefox;
+in
 {
   imports = [
     ./profiles/common.nix
@@ -12,11 +15,32 @@
     ./programs/remind
     ./programs/wezterm
     ./programs/ghostty
+    ./programs/hyprland
     ./packages/cli-tools.nix
     ./packages/dev-tools.nix
     ./packages/k8s.nix
     ./packages/academic.nix
+    ./packages/desktop.nix
   ];
+
+  programs.waybar.settings.mainBar."hyprland/workspaces".persistent-workspaces = {
+    "*" = [ 1 2 3 4 5 6 7 8 9 10 ];
+  };
+
+  fonts.fontconfig.enable = true;
+
+  xdg.portal = {
+    enable = true;
+    # The Hyprland module supplies its matching portal package.
+    extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
+    config.hyprland = {
+      default = [ "hyprland" "gtk" ];
+      "org.freedesktop.impl.portal.FileChooser" = [ "gtk" ];
+    };
+  };
+
+  # Ensure D-Bus activation uses the Nix portal units on the host distro.
+  systemd.user.packages = [ pkgs.xdg-desktop-portal ] ++ config.xdg.portal.extraPortals;
 
   targets.genericLinux.enable = true;
   targets.genericLinux.nixGL = {
@@ -32,8 +56,32 @@
     homeDirectory = "/home/isubasinghe";
     packages = [
       (config.lib.nixGL.wrap pkgs.gnome-disk-utility)
+      firefox
+      (config.lib.nixGL.wrap pkgs.discord)
+      (config.lib.nixGL.wrap pkgs._1password-gui)
+      pkgs.nerd-fonts.jetbrains-mono
+      pkgs.nerd-fonts.fira-code
     ];
   };
+
+  home.sessionPath = [ "/run/system-manager/sw/bin" ];
+
+  xdg.desktopEntries.firefox-nix = {
+    name = "Firefox (Nix)";
+    genericName = "Web Browser";
+    exec = "${firefox}/bin/firefox %U";
+    icon = "firefox";
+    terminal = false;
+    categories = [ "Network" "WebBrowser" ];
+    mimeType = [ "text/html" "application/xhtml+xml" "x-scheme-handler/http" "x-scheme-handler/https" ];
+  };
+
+  # Update only browser associations, preserving unrelated user MIME settings.
+  # Native Firefox cannot use the Nix libraries inherited from nixGL terminals.
+  home.activation.defaultWebBrowser = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    run ${pkgs.xdg-utils}/bin/xdg-mime default firefox-nix.desktop \
+      x-scheme-handler/http x-scheme-handler/https text/html application/xhtml+xml
+  '';
 
   dconf.settings."org/gnome/desktop/default-applications/terminal" = {
     exec = "ghostty";

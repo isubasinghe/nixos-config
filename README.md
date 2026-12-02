@@ -296,6 +296,7 @@ module-specific ones noted below.
 | Tool | Description |
 |---|---|
 | `codex` | OpenAI coding agent (cached Nixpkgs unstable package) |
+| `claude` | Claude Code (Pop!_OS only; configured in `home-manager/home-pop-os.nix`) |
 | `opencode` | terminal coding agent |
 | `copilot` | GitHub Copilot CLI (`copilot suggest`, `copilot explain`) |
 

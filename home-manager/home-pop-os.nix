@@ -55,6 +55,7 @@ in
     username = "isubasinghe";
     homeDirectory = "/home/isubasinghe";
     packages = [
+      pkgs.claude-code
       (config.lib.nixGL.wrap pkgs.gnome-disk-utility)
       firefox
       (config.lib.nixGL.wrap pkgs.discord)

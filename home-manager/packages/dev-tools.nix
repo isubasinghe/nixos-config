@@ -3,6 +3,7 @@
 
 {
   home.packages = with pkgs; [
+    devenv
     go
     rustup
     (haskellPackages.ghcWithPackages (ps: [

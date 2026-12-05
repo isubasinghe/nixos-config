@@ -1,5 +1,6 @@
 -- General keymaps. Keymaps that need a plugin module are in the plugin file:
--- debugger keymaps in lua/plugins/dap.lua, LSP keymaps in lua/config/lsp.lua.
+-- Git in lua/plugins/git.lua, debugger in lua/plugins/dap.lua,
+-- LSP in lua/config/lsp.lua.
 local map_opts = { silent = true, noremap = true }
 local function normal_map(lhs, rhs, desc)
   vim.keymap.set('n', lhs, rhs, vim.tbl_extend('force', map_opts, { desc = desc }))
@@ -9,7 +10,6 @@ vim.keymap.set({'n', 'x', 'o'}, 's', '<Plug>(leap)')
 vim.keymap.set('n', 'S', '<Plug>(leap-from-window)')
 
 normal_map('<leader>ff', '<cmd>NvimTreeToggle<cr>', 'Toggle file tree')
-normal_map('<leader>gg', '<cmd>Neogit<cr>', 'Open Git client')
 normal_map('<leader>mk', function()
   require('lint').try_lint()
 end, 'Run linter')

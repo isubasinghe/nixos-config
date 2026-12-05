@@ -20,7 +20,14 @@
     paprefs
     pavucontrol
     pasystray
-    zotero
+    # Temporarily reuse the installed Firefox ESR runtime for Zotero. The
+    # NSS 3.125 variant is missing from our binary caches and rebuilds Firefox.
+    # Remove this override once that variant is available in a cache.
+    (zotero.override {
+      firefox-esr-140-unwrapped = firefox-esr-140-unwrapped.override {
+        nss_esr_3_125 = nss_esr;
+      };
+    })
     insomnia
     godot_4
   ]) ++ (with pkgs; [

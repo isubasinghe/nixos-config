@@ -1,13 +1,48 @@
--- Git.
+-- All Git leader mappings use <leader>g. LSP mappings use <leader>l.
+local function review_branch()
+  local root = vim.fs.root(0, '.git') or vim.fs.root(vim.fn.getcwd(), '.git')
+  if not root then
+    vim.notify('No Git repository for branch review', vim.log.levels.WARN)
+    return
+  end
+  local result = vim.system({
+    'git', '-C', root, 'for-each-ref', '--format=%(refname:short)', 'refs/heads', 'refs/remotes',
+  }, { text = true }):wait()
+  if result.code ~= 0 then
+    vim.notify(result.stderr, vim.log.levels.ERROR)
+    return
+  end
+  local branches = vim.split(result.stdout, '\n', { trimempty = true })
+  if #branches == 0 then
+    vim.notify('No branches available for review', vim.log.levels.WARN)
+    return
+  end
+  vim.ui.select(branches, { prompt = 'Review HEAD against branch:' }, function(base)
+    if base then
+      require('diffview').open({ '-C=' .. root, base .. '...HEAD' })
+    end
+  end)
+end
+
 return {
   {
     "NeogitOrg/neogit",
     dependencies = {
       "nvim-lua/plenary.nvim",         -- required
     },
-    config = true
+    config = true,
+    keys = {
+      { '<leader>gg', '<cmd>Neogit<cr>', desc = 'Open Git client' },
+    },
   },
-  { 'tpope/vim-fugitive' },
+  {
+    'tpope/vim-fugitive',
+    keys = {
+      { '<leader>ga', '<cmd>Git add -- %<cr>', desc = 'Stage current file (saved contents)' },
+      { '<leader>gu', '<cmd>Git reset -- %<cr>', desc = 'Unstage current file (keep edits)' },
+      { '<leader>gc', '<cmd>Git commit<cr>', desc = 'Commit staged changes' },
+    },
+  },
   {
     'lewis6991/gitsigns.nvim',
     opts = {
@@ -44,5 +79,15 @@ return {
       end,
     },
   },
-  { 'sindrets/diffview.nvim', dependencies = 'nvim-lua/plenary.nvim' },
+  {
+    'sindrets/diffview.nvim',
+    dependencies = 'nvim-lua/plenary.nvim',
+    keys = {
+      { '<leader>gd', '<cmd>DiffviewOpen<cr>', desc = 'Review working changes' },
+      { '<leader>gD', '<cmd>DiffviewOpen --cached<cr>', desc = 'Review staged changes' },
+      { '<leader>gv', review_branch, desc = 'Review branch against base' },
+      { '<leader>gq', '<cmd>DiffviewClose<cr>', desc = 'Close diff review' },
+      { '<leader>gl', '<cmd>DiffviewFileHistory %<cr>', desc = 'Review current file history' },
+    },
+  },
 }

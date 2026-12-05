@@ -55,7 +55,14 @@ in
     username = "isubasinghe";
     homeDirectory = "/home/isubasinghe";
     packages = [
-      pkgs.claude-code
+      # Pin the latest upstream release independently of the Nixpkgs snapshot.
+      # Checksum: https://downloads.claude.ai/claude-code-releases/2.1.335/manifest.json
+      (pkgs.claude-code.override {
+        manifest = {
+          version = "2.1.335";
+          platforms.linux-x64.checksum = "bddfd8542422b9ffa26d9d21e5cad439fa825a211ec471cbe36b79ba51fbd848";
+        };
+      })
       (config.lib.nixGL.wrap pkgs.gnome-disk-utility)
       firefox
       (config.lib.nixGL.wrap pkgs.discord)
@@ -69,6 +76,8 @@ in
 
   xdg.desktopEntries.firefox-nix = {
     name = "Firefox (Nix)";
+    # Keep the MIME handler without duplicating Firefox in application menus.
+    noDisplay = true;
     genericName = "Web Browser";
     exec = "${firefox}/bin/firefox %U";
     icon = "firefox";

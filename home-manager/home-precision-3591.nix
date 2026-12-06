@@ -180,6 +180,7 @@ in
   home.packages = [
     gnomeDisksPackage
     (config.lib.nixGL.wrap pkgs.slack)
+    (config.lib.nixGL.wrap pkgs.whatsapp-electron)
     pkgs.openvpn
     pkgs.networkmanager-openvpn
     pkgs.act

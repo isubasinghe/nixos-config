@@ -5,6 +5,7 @@
   # nixGL is a no-op on NixOS and supplies host graphics drivers on Pop!_OS.
   home.packages = map config.lib.nixGL.wrap (with pkgs; [
     slack
+    whatsapp-electron
     kitty
     cheese
     spotify

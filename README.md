@@ -30,7 +30,7 @@ The installer uses `~/.config/home-manager/home.nix`. Then apply the required ho
 ### Pop!_OS
 
 Pop!_OS manages boot, drivers, login, networking, audio, Bluetooth, and user accounts.
-Home Manager manages applications and desktop settings. system-manager manages Docker, SSH, and the Hyprland session entry.
+Home Manager manages applications and desktop settings. system-manager manages Docker, SSH, Mullvad VPN, and the Hyprland session entry.
 Install VirtualBox through Pop!_OS if required.
 
 Before the first system switch:
@@ -60,6 +60,11 @@ It does not migrate containers, images, or volumes from `/var/lib/docker`.
 Select **Hyprland (Nix)** at the next login. A new login applies Docker group membership and PATH changes.
 Check services with `systemctl status docker ssh-system-manager`.
 Read session errors in `~/.local/state/hyprland-session.log`.
+
+Mullvad requires both configurations above: Home Manager installs the GUI and CLI,
+and system-manager runs the VPN daemon. After applying them, open **Mullvad VPN**
+from the application launcher and sign in with your Mullvad account.
+Check the daemon with `systemctl status mullvad-daemon` and the VPN with `mullvad status`.
 
 ## Update
 

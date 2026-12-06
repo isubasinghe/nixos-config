@@ -131,6 +131,23 @@ in
   };
   systemd.services.ssh-system-manager.aliases = lib.mkForce [ ];
 
+  # Keep the daemon and Home Manager GUI on the same Mullvad package.
+  # Pop!_OS supplies DNS integration through systemd-resolved.
+  systemd.services.mullvad-daemon = {
+    description = "Mullvad VPN daemon";
+    wantedBy = [ "system-manager.target" ];
+    wants = [ "network-online.target" ];
+    after = [ "network-online.target" "NetworkManager.service" "systemd-resolved.service" ];
+    startLimitBurst = 5;
+    startLimitIntervalSec = 20;
+    serviceConfig = {
+      ExecStartPre = "${pkgs.kmod}/bin/modprobe tun";
+      ExecStart = "${pkgs.mullvad-vpn}/bin/mullvad-daemon -v --disable-stdout-timestamps";
+      Restart = "always";
+      RestartSec = 1;
+    };
+  };
+
   # The SSH module already masks ssh.service and ssh.socket. Also cover the
   # sshd alias and prevent distro socket activation of the Docker daemon.
   systemd.maskedUnits = [ "sshd.service" "docker.socket" ];

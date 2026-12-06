@@ -61,6 +61,7 @@ in
       firefox
       (config.lib.nixGL.wrap pkgs.discord)
       (config.lib.nixGL.wrap pkgs._1password-gui)
+      (config.lib.nixGL.wrap pkgs.mullvad-vpn)
       pkgs.nerd-fonts.jetbrains-mono
       pkgs.nerd-fonts.fira-code
     ];

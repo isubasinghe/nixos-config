@@ -2,7 +2,7 @@
 -- Used by lua/plugins/lsp.lua for all servers, and for metals.
 local M = {}
 
-function M.on_attach(_, bufnr)
+function M.on_attach(client, bufnr)
   vim.bo[bufnr].omnifunc = 'v:lua.vim.lsp.omnifunc'
 
   local function lsp_map(lhs, rhs, desc)
@@ -36,6 +36,11 @@ function M.on_attach(_, bufnr)
   lsp_map('<leader>lt', vim.lsp.buf.type_definition, 'Go to type definition')
   lsp_map('<leader>ln', vim.lsp.buf.rename, 'Rename symbol')
   lsp_map('<leader>la', vim.lsp.buf.code_action, 'Code action')
+  if client.name == 'rust_analyzer' and client:supports_method('textDocument/codeLens') then
+    -- rust-analyzer exposes individual test runs as CodeLens actions.
+    vim.lsp.codelens.enable(true, { bufnr = bufnr })
+    lsp_map('<leader>ll', vim.lsp.codelens.run, 'Run code lens (Rust test)')
+  end
   lsp_map('<leader>le', vim.diagnostic.open_float, 'Show line diagnostics')
   lsp_map('[d', vim.diagnostic.goto_prev, 'Previous diagnostic')
   lsp_map(']d', vim.diagnostic.goto_next, 'Next diagnostic')

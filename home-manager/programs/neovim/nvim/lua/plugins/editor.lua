@@ -18,7 +18,8 @@ return {
     end,
   },
   {
-    'nvim-telescope/telescope.nvim', version = '*',
+    -- Use the native Treesitter API, compatible with nvim-treesitter's main branch.
+    'nvim-telescope/telescope.nvim', branch = 'master',
     dependencies = { 'nvim-lua/plenary.nvim' },
     config = function()
       require('telescope').setup{

@@ -3,6 +3,26 @@
 
 let
   firefox = config.lib.nixGL.wrap pkgs.firefox;
+  # Steam's FHS environment supplies its own glibc. Point graphics discovery
+  # at Nix Mesa inside that environment; Pop!_OS has no /run/opengl-driver.
+  mesaDrivers = [ pkgs.mesa pkgs.pkgsi686Linux.mesa ];
+  mesaPath = suffix: lib.concatMapStringsSep ":" (p: "${p}/${suffix}") mesaDrivers;
+  steam = pkgs.steam.override {
+    extraEnv = {
+      LIBGL_DRIVERS_PATH = mesaPath "lib/dri";
+      LIBVA_DRIVERS_PATH = mesaPath "lib/dri";
+      VDPAU_DRIVER_PATH = mesaPath "lib/vdpau";
+      GBM_BACKENDS_PATH = mesaPath "lib/gbm";
+      __EGL_VENDOR_LIBRARY_DIRS = mesaPath "share/glvnd/egl_vendor.d";
+    };
+    extraProfile = ''
+      # Include both architectures and override paths inherited from nixGL.
+      steam_icds=( ${pkgs.mesa}/share/vulkan/icd.d/*.json ${pkgs.pkgsi686Linux.mesa}/share/vulkan/icd.d/*.json )
+      export VK_DRIVER_FILES="$(IFS=:; echo "''${steam_icds[*]}")"
+      export VK_ICD_FILENAMES="$VK_DRIVER_FILES"
+      unset VK_LAYER_PATH VK_ADD_DRIVER_FILES
+    '';
+  };
 in
 {
   imports = [
@@ -59,6 +79,7 @@ in
       inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-code
       (config.lib.nixGL.wrap pkgs.gnome-disk-utility)
       firefox
+      steam
       (config.lib.nixGL.wrap pkgs.discord)
       (config.lib.nixGL.wrap pkgs._1password-gui)
       (config.lib.nixGL.wrap pkgs.mullvad-vpn)

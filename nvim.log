@@ -1,2 +1,0 @@
-WRN 2026-12-06T23:11:10.284 ?.5        server_start:197: Failed to start server: operation not permitted: /run/user/1000/nvim.5.0
-WRN 2026-12-06T23:11:31.097 ?.3        server_start:197: Failed to start server: operation not permitted: /run/user/1000/nvim.3.0

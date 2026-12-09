@@ -11,6 +11,24 @@ return {
       local dap = require("dap")
       local dapui = require("dapui")
 
+      local function breakpoint_highlights()
+        vim.api.nvim_set_hl(0, "DapBreakpoint", { fg = "#f7768e" })
+        vim.api.nvim_set_hl(0, "DapStopped", { fg = "#e0af68" })
+      end
+      breakpoint_highlights()
+      vim.api.nvim_create_autocmd("ColorScheme", {
+        group = vim.api.nvim_create_augroup("DapSignHighlights", { clear = true }),
+        callback = breakpoint_highlights,
+      })
+      for name, sign in pairs({
+        DapBreakpoint = { "●", "DapBreakpoint" },
+        DapBreakpointCondition = { "◆", "DapBreakpoint" },
+        DapBreakpointRejected = { "○", "DapBreakpoint" },
+        DapStopped = { "▶", "DapStopped" },
+      }) do
+        vim.fn.sign_define(name, { text = sign[1], texthl = sign[2], numhl = sign[2] })
+      end
+
       dapui.setup()
       require("nvim-dap-virtual-text").setup({
         commented = true,
@@ -175,10 +193,23 @@ return {
         vim.keymap.set('n', lhs, rhs, vim.tbl_extend('force', map_opts, { desc = desc }))
       end
 
-      normal_map('<leader>db', dap.toggle_breakpoint, 'Toggle breakpoint')
-      normal_map('<leader>dB', function()
+      -- Without a debug session, DAP emits no setBreakpoints response to refresh the UI.
+      local function with_breakpoint_refresh(action)
+        return function(...)
+          action(...)
+          require('nio').run(function()
+            dapui.elements.breakpoints.render()
+          end)
+        end
+      end
+      local toggle_breakpoint = with_breakpoint_refresh(dap.toggle_breakpoint)
+      normal_map('<leader>db', toggle_breakpoint, 'Toggle breakpoint')
+      normal_map('<leader>dl', function()
+        dap.list_breakpoints(true)
+      end, 'List breakpoints')
+      normal_map('<leader>dB', with_breakpoint_refresh(function()
         dap.set_breakpoint(vim.fn.input('Breakpoint condition: '))
-      end, 'Set conditional breakpoint')
+      end), 'Set conditional breakpoint')
       normal_map('<leader>dc', dap.continue, 'Continue debugging')
       normal_map('<leader>di', dap.step_into, 'Step into')
       normal_map('<leader>do', dap.step_over, 'Step over')
@@ -194,7 +225,7 @@ return {
       normal_map('<leader>de', dapui.eval, 'Evaluate expression')
 
       -- Keep the original debugger shortcuts as aliases.
-      normal_map('<leader>br', dap.toggle_breakpoint, 'Toggle breakpoint')
+      normal_map('<leader>br', toggle_breakpoint, 'Toggle breakpoint')
       normal_map('<leader>cn', dap.continue, 'Continue debugging')
       normal_map('<leader>so', dap.step_over, 'Step over')
       normal_map('<leader>si', dap.step_into, 'Step into')
